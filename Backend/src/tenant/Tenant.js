@@ -45,10 +45,7 @@ const tenantSchema = new mongoose.Schema({
     timestamps: true
 });
 
-tenantSchema.index(
-    { subdomain: 1 },
-    { unique: true }
-);
+
 
 const getTenantModel = (connection) => {
     return connection.models.Tenant ||

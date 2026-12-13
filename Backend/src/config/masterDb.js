@@ -1,4 +1,7 @@
 const mongoose=require('mongoose'); 
+const dns = require('dns');
+
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 let masterConnection = null;
 
@@ -8,7 +11,7 @@ const connectMasterDb = async () => {
           return masterConnection;
        }
          const uri = process.env.MONGO_URI;
-        const dbName = process.env.MASTER_DB_NAME||"tenanantos_master";
+        const dbName = process.env.MASTER_DB_NAME||"tenantos_master";
 
         if(!uri){
             throw new Error("MONGO_URI is not defined in the environment variables");
