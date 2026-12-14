@@ -1,6 +1,0 @@
-{
-  "name": "TenantOS",
-  "description": "Multi-Tenant B2B SaaS Architecture",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
