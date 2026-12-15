@@ -2,7 +2,7 @@
 // Seeds sample tenants into the Master Database.
 // Author: Sonika
 
-require("dotenv").config();
+require("dotenv").config({ path: require("path").resolve(__dirname, "../../../.env") });
 
 const path = require("path");
 
