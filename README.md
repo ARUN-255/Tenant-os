@@ -1,27 +1,42 @@
-<!-- README.MD: Project overview, folder map, setup, and local testing guide for TenantOS. Written by Arun. -->
-
 # TenantOS
 
-A white-label, multi-tenant B2B SaaS platform built with React, Node.js, Express, and MongoDB. Each tenant organization is dynamically identified via its subdomain and receives custom branding (name, primary theme color, and logo).
+White-label multi-tenant B2B SaaS internship project built with MongoDB, Express, React, Node.js, Mongoose, and React Router.
 
-## Folder Map
+## Project Structure
 
-- `Frontend/` - React + Vite client application with subdomain routing (`react-router-dom`) and `/api` dev proxy
-- `Backend/` - Node.js + Express server exposing health and tenant configuration endpoints
-- `docs/` - API contracts (`api-contract.md`), database notes, design sketches, and test plans
-- `scripts/` - Database seed files (`scripts/seed/`)
+- `Backend/` — Express API, Master DB connection, tenant resolution middleware, and tenant config endpoints
+- `Frontend/` — React + Vite multi-tenant UI with subdomain routing and dynamic tenant branding
+- `docs/` — Architecture, database, and testing notes
 
-## Prerequisites
+## Setup & Run
 
-- Node.js (v18+ recommended)
-- npm
-
-## Installation & Setup
-
-1. **Clone the repository and install dependencies:**
+### 1. Environment Variables
+Create a single `.env` file in the **root folder** of the repository based on `.env.example`:
 ```bash
-# Install Backend dependencies
-cd Backend && npm install
+cp .env.example .env
+```
+Add your MongoDB Atlas `MONGO_URI` and `MASTER_DB_NAME=tenantos_master`.
 
-# Install Frontend dependencies
-cd ../Frontend && npm install
+### 2. Backend Setup & Seed
+```bash
+cd Backend
+npm install
+DOTENV_CONFIG_PATH=../.env node src/tenant/tenantSeed.js
+npm run dev
+```
+The backend runs on `http://localhost:5000`.
+
+### 3. Frontend Setup
+```bash
+cd Frontend
+npm install
+npm run dev
+```
+The frontend runs on `http://localhost:5173`.
+
+## Local Subdomain Testing
+
+- `http://company-a.localhost:5173` — Active tenant (Company A theme & branding, API returns `200`)
+- `http://company-b.localhost:5173` — Active tenant (Company B theme & branding, API returns `200`)
+- `http://company-c.localhost:5173` — Inactive/suspended tenant (API returns `403`)
+- `http://company-x.localhost:5173` — Unknown tenant (API returns `404` / Unknown Company page)
