@@ -1,0 +1,27 @@
+
+[
+    {
+        "name": "Company A",
+        "subdomain": "company-a",
+        "databaseName": "tenant_company_a",
+        "color": "#2458C7",
+        "logoUrl": "/logos/company-a.png",
+        "status": "active"
+    },
+    {
+        "name": "Company B",
+        "subdomain": "company-b",
+        "databaseName": "tenant_company_b",
+        "color": "#B83232",
+        "logoUrl": "/logos/company-b.png",
+        "status": "active"
+    },
+    {
+        "name": "Company C",
+        "subdomain": "company-c",
+        "databaseName": "tenant_company_c",
+        "color": "#16803C",
+        "logoUrl": "/logos/company-c.png",
+        "status": "inactive"
+    }
+]
