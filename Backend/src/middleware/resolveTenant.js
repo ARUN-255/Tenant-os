@@ -1,4 +1,5 @@
 // resolveTenant.js: finds the company from the request address and attaches it to req.tenant. Original version written by Dhubail Akmed; real database lookup added by Arun.
+// resolveTenant.js: finds the company from the request address and attaches it to req.tenant. Original version written by Dhubail Akmed; real database lookup added by Arun.
 const getSubdomain = require("../utils/getSubdomain");
 const { findTenantBySubdomain } = require("../tenant/tenantService");
 
