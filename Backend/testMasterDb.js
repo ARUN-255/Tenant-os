@@ -4,7 +4,7 @@ const dns = require("dns");
 // Use Google DNS for this test
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
-require("dotenv").config();
+require("dotenv").config({ path: require("path").resolve(__dirname, "../.env") });
 
 const { connectMasterDb } = require("./src/config/masterDb");
 
