@@ -25,8 +25,19 @@
 2. Call `getSubdomain(host)`.
 3. No subdomain found: send **404** (`Tenant not found`).
 4. Look in the cache. If found and not expired, use it.
-5. If not in cache, look up the company:
-   - Days 3-4: fake list.
-   - Day 5: Sonika's `findTenantBySubdomain(subdomain)`.
+5. If not in cache, look up the company with Sonika's `findTenantBySubdomain(subdomain)`.
 6. Company not found: send **404**.
 7. Company `status` is
+8. Otherwise: store in cache (a Map with a 5-minute expiry), set `req.tenant` (including `connectionString`), call `next()`.
+## 6. Test results
+
+Tested with a temporary Express server that used `resolveTenant` and the real master database. Requests were sent with curl using the Host header.
+
+| Test | Expected | Result |
+|---|---|---|
+| `company-a.localhost:5000` | 200, company-a details | 200 OK, `{"name":"Company A","subdomain":"company-a"}` |
+| `company-b.localhost:5000` | 200, company-b details | 200 OK, `{"name":"Company B","subdomain":"company-b"}` |
+| `company-c.localhost:5000` | 403 inactive | 403 Forbidden, `{"error":"Tenant is inactive"}` |
+| `company-x.localhost:5000` | 404 | 404 Not Found, `{"error":"Tenant not found"}` |
+
+Tool used for sending requests: curl.
