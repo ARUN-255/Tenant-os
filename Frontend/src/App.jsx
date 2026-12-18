@@ -1,32 +1,9 @@
 // App.jsx: Uses TenantProvider context to handle tenant state and subdomain routing. Written by Arun.
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useTenant } from './context/TenantProvider';
+import LoginPage from './pages/LoginPage';
 
-function PlaceholderLogin({ name, logoUrl }) {
-  return (
-    <div
-      style={{
-        padding: '2rem',
-        fontFamily: 'sans-serif',
-        maxWidth: '420px',
-        margin: '3rem auto',
-        border: '2px solid var(--primary-color)',
-        borderRadius: '8px',
-      }}
-    >
-      {logoUrl && (
-        <img
-          src={logoUrl}
-          alt={`${name} logo`}
-          style={{ height: '40px', marginBottom: '1rem' }}
-        />
-      )}
-      <h1 style={{ color: 'var(--primary-color)' }}>{name} Login</h1>
-      <p>Connected to backend config via TenantProvider.</p>
-    </div>
-  );
-}
-
+// TODO: replace with UnknownCompanyPage from Dhubail
 function PlaceholderUnknownCompany({ message }) {
   return (
     <div
@@ -63,7 +40,7 @@ function App() {
             <Route
               path="/login"
               element={
-                <PlaceholderLogin name={tenant.name} logoUrl={tenant.logoUrl} />
+                <LoginPage name={tenant.name} logoUrl={tenant.logoUrl} />
               }
             />
             <Route path="*" element={<Navigate to="/login" replace />} />
