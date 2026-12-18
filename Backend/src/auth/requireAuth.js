@@ -18,6 +18,10 @@ function requireAuth(req, res, next) {
     // bad or expired token: 401
     return res.status(401).json({ error: "Invalid or expired token" });
   }
+    // token from another company: 403
+  if (!req.tenant || payload.tenant !== req.tenant.subdomain) {
+    return res.status(403).json({ error: "Token is not valid for this company" });
+  }
 
   req.user = { userId: payload.userId, tenant: payload.tenant };
   next();
