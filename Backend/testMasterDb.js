@@ -1,4 +1,4 @@
-
+//test master database connection. Written by Sonika.
 const dns = require("dns");
 
 // Use Google DNS for this test

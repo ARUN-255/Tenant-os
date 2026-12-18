@@ -1,3 +1,5 @@
+//Manages the TenantOS Master Database connection. Written by Sonika.
+
 const mongoose=require('mongoose'); 
 const dns = require('dns');
 
