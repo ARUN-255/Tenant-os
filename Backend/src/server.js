@@ -1,8 +1,9 @@
 // server.js: Entry point that loads root .env, connects Master DB, and starts Express. Written by Arun.
 const path = require('path');
 require('dotenv').config({
-    path: path.resolve(__dirname, '../.env')
+    path: path.resolve(__dirname, '../../.env')
 });
+
 const app = require('./app');
 const { connectMasterDb } = require('./config/masterDb');
 

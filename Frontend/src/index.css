@@ -25,14 +25,7 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* TenantOS Theme Colors */
 
---primary-hover: #15803d;
---surface-color: #0f1723;
---surface-high: #232f40;
---text-color: #e2e8f0;
---border-color: #293548;
---error-color: #ef4444;
 
   @media (max-width: 1024px) {
     font-size: 16px;
