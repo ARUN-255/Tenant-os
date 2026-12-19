@@ -1,4 +1,4 @@
-
+//Tests tenant connection pooling by verifying connection reuse for the same tenant and separate database connections for different tenants. Written by Sonika.
 require("dotenv").config();
 
 const { connectMasterDb } = require("../src/config/masterDb");

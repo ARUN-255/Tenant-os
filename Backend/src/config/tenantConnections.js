@@ -1,4 +1,4 @@
-
+//Manages individual tenant database connections, reuses existing connections to prevent duplicates, and handles connection errors and cleanup. Written by Sonika.
 const mongoose = require("mongoose");
 
 // Stores one connection promise per tenant.
