@@ -1,10 +1,10 @@
+//
 const path = require("path");
 
 require("dotenv").config({
     path: path.resolve(__dirname, "../../../.env")
 });
 
-console.log("MONGO_URI loaded:", !!process.env.MONGO_URI);
 const { connectMasterDb } = require("../config/masterDb");
 const getTenantModel = require("../tenant/Tenant");
 
@@ -14,7 +14,7 @@ const {
 } = require("../config/tenantConnections");
 
 const getUserModel = require("./User");
-const users = require("./users.json");
+const usersByTenant = require("./users.json");
 
 const seedUsers = async () => {
     try {
@@ -25,30 +25,41 @@ const seedUsers = async () => {
             status: "active"
         }).select("+connectionString");
 
-        if (tenants.length === 0) {
-            console.log("No active tenants found.");
-            return;
-        }
-
         for (const tenant of tenants) {
+            const tenantUsers = usersByTenant[tenant.subdomain];
+
+            if (!tenantUsers || tenantUsers.length === 0) {
+                console.log(
+                    `No sample users configured for ${tenant.subdomain}. Skipping.`
+                );
+                continue;
+            }
+
             const connection = await getTenantConnection(tenant);
             const User = getUserModel(connection);
 
-            for (const user of users) {
+            for (const user of tenantUsers) {
                 await User.updateOne(
                     { email: user.email.toLowerCase() },
                     { $set: user },
-                    { upsert: true, runValidators: true }
+                    {
+                        upsert: true,
+                        runValidators: true
+                    }
                 );
             }
 
-            console.log(`Users seeded for tenant: ${tenant.subdomain}`);
+            console.log(
+                `${tenantUsers.length} users seeded for ${tenant.subdomain}`
+            );
         }
 
-        console.log("User seeding completed.");
+        console.log("Tenant-wise user seeding completed.");
+
     } catch (error) {
         console.error("User seeding failed:", error.message);
         process.exitCode = 1;
+
     } finally {
         await closeAllTenantConnections();
     }

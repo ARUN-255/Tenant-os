@@ -1,11 +1,23 @@
 
-[
-    {
-        "name": "Aarav Sharma",
-        "email": "aarav@example.com"
-    },
-    {
-        "name": "Priya Verma",
-        "email": "priya@example.com"
-    }
-]
+{
+    "company-a": [
+        {
+            "name": "Aarav Sharma",
+            "email": "aarav@company-a.com"
+        },
+        {
+            "name": "Ananya Singh",
+            "email": "ananya@company-a.com"
+        }
+    ],
+    "company-b": [
+        {
+            "name": "Rahul Verma",
+            "email": "rahul@company-b.com"
+        },
+        {
+            "name": "Priya Mehta",
+            "email": "priya@company-b.com"
+        }
+    ]
+}
