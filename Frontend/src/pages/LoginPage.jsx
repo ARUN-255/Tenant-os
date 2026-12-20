@@ -1,4 +1,4 @@
-// LoginPage.jsx: Displays the tenant-branded Stitch login card with dark surface tokens, error state, and CSS-variable theming. Written by Arun.
+// LoginPage.jsx: Displays the responsive tenant-branded Stitch login card with dark surface tokens, error state, and CSS-variable theming. Written by Arun.
 import { useState } from 'react';
 import styled from 'styled-components';
 
@@ -12,6 +12,11 @@ const PageWrapper = styled.main`
   background-color: #0e141e;
   color: #e6edf3;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
+
+  @media (max-width: 480px) {
+    padding: 16px;
+    justify-content: center;
+  }
 `;
 
 const Container = styled.div`
@@ -20,6 +25,10 @@ const Container = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  @media (max-width: 480px) {
+    gap: 12px;
+  }
 `;
 
 const Card = styled.article`
@@ -32,6 +41,11 @@ const Card = styled.article`
   flex-direction: column;
   gap: 24px;
   text-align: left;
+
+  @media (max-width: 480px) {
+    padding: 24px 20px;
+    gap: 20px;
+  }
 `;
 
 const Header = styled.header`
@@ -47,6 +61,10 @@ const LogoImg = styled.img`
   max-width: 180px;
   object-fit: contain;
   border-radius: 4px;
+
+  @media (max-width: 480px) {
+    height: 38px;
+  }
 `;
 
 const LogoFallback = styled.div`
@@ -60,6 +78,12 @@ const LogoFallback = styled.div`
   justify-content: center;
   font-size: 18px;
   font-weight: 700;
+
+  @media (max-width: 480px) {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
 `;
 
 const HeadingGroup = styled.div`
@@ -75,6 +99,11 @@ const Heading = styled.h1`
   letter-spacing: -0.25px;
   font-weight: 600;
   color: #e6edf3;
+
+  @media (max-width: 480px) {
+    font-size: 20px;
+    line-height: 28px;
+  }
 `;
 
 const Subtitle = styled.p`
@@ -116,6 +145,7 @@ const LabelRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 `;
 
 const Label = styled.label`
@@ -131,6 +161,7 @@ const ForgotLink = styled.a`
   font-weight: 500;
   color: var(--primary-color);
   text-decoration: none;
+  white-space: nowrap;
 
   &:hover {
     text-decoration: underline;
@@ -164,6 +195,11 @@ const Input = styled.input`
     border-color: var(--primary-color);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 25%, transparent);
   }
+
+  @media (max-width: 480px) {
+    padding: 10px 12px;
+    font-size: 16px;
+  }
 `;
 
 const SubmitButton = styled.button`
@@ -188,6 +224,11 @@ const SubmitButton = styled.button`
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
   }
+
+  @media (max-width: 480px) {
+    padding: 12px 16px;
+    font-size: 15px;
+  }
 `;
 
 const FooterText = styled.p`
@@ -196,6 +237,10 @@ const FooterText = styled.p`
   font-size: 13px;
   line-height: 18px;
   color: #8b98a9;
+
+  @media (max-width: 480px) {
+    font-size: 12px;
+  }
 `;
 
 export function LoginPage({ name, logoUrl }) {

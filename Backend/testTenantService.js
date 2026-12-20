@@ -1,3 +1,4 @@
+//Tests tenant lookup functionality by checking existing and non-existing tenant subdomains in the Master Database and verifying their details. Written by Sonika.
 require("dotenv").config({ path: require("path").resolve(__dirname, "../.env") });
 
 const {
