@@ -42,3 +42,9 @@ Tested with a temporary Express server that used `resolveTenant` and the real ma
 | `company-x.localhost:5000` | 404 | 404 Not Found, `{"error":"Tenant not found"}` |
 
 Tool used for sending requests: curl.
+
+## 5. Dev login (testing only)
+
+POST /api/auth/dev-login with { "email": "..." } finds the user in the company's own database and returns a token. There is no password yet, so anyone who knows an email can get a token. This route is for testing only and must be replaced by a real login (password method to be confirmed with the mentor).
+
+Test results: existing user gives 200 with a token, unknown email gives 404, missing email gives 400.
