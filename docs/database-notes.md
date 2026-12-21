@@ -48,3 +48,43 @@ Before running it:
 
 After running the script, verify that company-a, company-b and company-c are available in the Master Database.
 
+## User Collection
+
+Each tenant has its own User collection in its own tenant database.
+
+The User model contains:
+- name
+- email
+- createdAt
+- updatedAt
+
+The User model is created using the tenant-specific Mongoose connection through getUserModel(connection). This ensures that user records are stored and retrieved from the correct company's database.
+
+## Tenant Connection Pool — getTenantConnection
+
+The getTenantConnection(tenant) function is implemented in:
+
+Backend/src/config/tenantConnections.js
+
+It:
+- Creates a database connection for a tenant using its connectionString.
+- Uses the tenant subdomain as the connection cache key.
+- Reuses an existing connection for repeated requests.
+- Keeps connections separate between different tenants.
+- Uses a maximum connection pool size of 10.
+
+The closeAllTenantConnections() function closes the tenant database connections when they are no longer needed.
+
+## Per-Company Users Seed
+
+The usersSeed.js script inserts sample users into each active tenant's own database.
+
+Process:
+1. Connect to the Master Database.
+2. Retrieve active tenant records, including their hidden connectionString field.
+3. Establish a connection to each tenant database using getTenantConnection().
+4. Create or reuse the User model for that tenant connection.
+5. Insert or update users using upsert to avoid duplicate records.
+
+This ensures that each company's user records are stored in its respective tenant database rather than in the Master Database.
+
