@@ -1,4 +1,5 @@
 // App.jsx: Uses TenantProvider context to handle tenant state and subdomain routing. Written by Arun.
+
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useTenant } from './context/TenantProvider';
 import LoginPage from './pages/LoginPage';
