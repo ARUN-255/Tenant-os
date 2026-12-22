@@ -1,68 +1,94 @@
 
 const path = require("path");
+const fs = require("fs");
 
-require("dotenv").config({
-    path: path.resolve(__dirname, "../../.env")
-});
+// Fixed tenant URLs
+const COMPANY_A_URL = "http://company-a.localhost:5000";
+const COMPANY_B_URL = "http://company-b.localhost:5000";
 
-const axios = require("axios");
+// Fixed login email
+const COMPANY_A_EMAIL = "aarav@company-a.com";
 
-const BASE_URL =
-    process.env.API_BASE_URL || "http://localhost:5000";
+// Read users from the existing seed file
+const usersFilePath = path.resolve(
+    __dirname,
+    "../src/user/users.json"
+);
 
-// Use the actual tenant hostnames configured in your project.
-const COMPANY_A_HOST = process.env.TEST_TENANT_A_HOST;
-const COMPANY_B_HOST = process.env.TEST_TENANT_B_HOST;
+const usersData = JSON.parse(
+    fs.readFileSync(usersFilePath, "utf8")
+);
 
-const COMPANY_A_EMAIL = process.env.TEST_TENANT_A_EMAIL;
+// Support array and object-based JSON structures
+const seededUsers = Array.isArray(usersData)
+    ? usersData
+    : Array.isArray(usersData.users)
+        ? usersData.users
+        : Object.values(usersData).flat();
 
-const request = async (host, method, url, data, token) => {
-    return axios({
-        baseURL: BASE_URL,
+if (!Array.isArray(seededUsers)) {
+    throw new Error("Invalid users.json format");
+}
+// Get expected Company A users from their email domain
+const expectedCompanyAEmails = seededUsers
+    .filter(user =>
+        user.email.toLowerCase().endsWith("@company-a.com")
+    )
+    .map(user => user.email.toLowerCase())
+    .sort();
+
+// Built-in fetch request helper (no Axios)
+const request = async (baseUrl, method, endpoint, data, token) => {
+    const response = await fetch(`${baseUrl}${endpoint}`, {
         method,
-        url,
-        data,
         headers: {
-            Host: host,
+            "Content-Type": "application/json",
             ...(token
                 ? { Authorization: `Bearer ${token}` }
                 : {})
         },
-        validateStatus: () => true
+        ...(data ? { body: JSON.stringify(data) } : {})
     });
+
+    const responseData = await response.json();
+
+    return {
+        status: response.status,
+        data: responseData
+    };
 };
 
 const testIsolation = async () => {
     try {
-        if (!COMPANY_A_HOST || !COMPANY_B_HOST || !COMPANY_A_EMAIL) {
+        if (expectedCompanyAEmails.length === 0) {
             throw new Error(
-                "Missing tenant host or Company A test email in .env"
+                "No Company A users found in users.json"
             );
         }
 
-        // 1. Login as a Company A user.
+        // 1. Login as a Company A user
         const login = await request(
-            COMPANY_A_HOST,
+            COMPANY_A_URL,
             "POST",
             "/api/auth/dev-login",
             { email: COMPANY_A_EMAIL }
         );
 
-       if (login.status !== 200 || !login.data.token) {
-    console.log("Login response:", login.data);
+        if (login.status !== 200 || !login.data.token) {
+            console.log("Login response:", login.data);
 
-    throw new Error(
-        `Company A login failed: ${login.status}`
-    );
-}
+            throw new Error(
+                `Company A login failed: ${login.status}`
+            );
+        }
 
         const token = login.data.token;
 
         console.log("Company A login: PASSED");
 
-        // 2. Use Company A token on Company A.
+        // 2. Fetch users from Company A
         const companyAResponse = await request(
-            COMPANY_A_HOST,
+            COMPANY_A_URL,
             "GET",
             "/api/users",
             null,
@@ -79,30 +105,33 @@ const testIsolation = async () => {
         }
 
         console.log("Company A users access: PASSED");
-        const actualEmails = companyAResponse.data.map(user =>
-    user.email.toLowerCase()
-);
 
-const expectedEmails = process.env.TEST_TENANT_A_USERS
-    .split(",")
-    .map(email => email.trim().toLowerCase());
+        // 3. Compare actual users with expected Company A users
+        const actualEmails = companyAResponse.data
+            .map(user => user.email.toLowerCase())
+            .sort();
 
-const companyBEmails = process.env.TEST_TENANT_B_USERS
-    .split(",")
-    .map(email => email.trim().toLowerCase());
+        const onlyCompanyAUsers =
+            actualEmails.length === expectedCompanyAEmails.length &&
+            actualEmails.every(
+                (email, index) =>
+                    email === expectedCompanyAEmails[index]
+            );
 
-const onlyCompanyAUsers = actualEmails.every(email =>
-    expectedEmails.includes(email) &&
-    !companyBEmails.includes(email)
-);
+        if (!onlyCompanyAUsers) {
+            console.log("Expected:", expectedCompanyAEmails);
+            console.log("Received:", actualEmails);
 
-if (!onlyCompanyAUsers) {
-    throw new Error("Company A received unexpected users.");
-}
+            throw new Error(
+                "Company A received unexpected users."
+            );
+        }
 
-        // 3. Use the same Company A token on Company B.
+        console.log("Company A data isolation: PASSED");
+
+        // 4. Try accessing Company B using Company A token
         const companyBResponse = await request(
-            COMPANY_B_HOST,
+            COMPANY_B_URL,
             "GET",
             "/api/users",
             null,
@@ -116,10 +145,14 @@ if (!onlyCompanyAUsers) {
         }
 
         console.log("Cross-tenant access blocked: PASSED");
-        console.log("Tenant isolation test PASSED");
+        console.log("TENANT ISOLATION TEST PASSED");
 
     } catch (error) {
-        console.error("Tenant isolation test FAILED:", error.message);
+        console.error(
+            "TENANT ISOLATION TEST FAILED:",
+            error.message
+        );
+
         process.exitCode = 1;
     }
 };
