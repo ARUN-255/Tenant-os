@@ -3,6 +3,9 @@ const express = require('express');
 const cors = require('cors');
 const resolveTenant = require('./middleware/resolveTenant');
 const tenantRoutes = require('./tenant/tenantRoutes');
+const attachTenantDb = require('./middleware/attachTenantDb');
+const authRoutes = require('./auth/authRoutes');
+const userRoutes = require('./user/userRoutes');
 
 const app = express();
 
@@ -16,5 +19,7 @@ app.get('/api/health', (req, res) => {
 
 // Resolve tenant from subdomain before handling tenant routes
 app.use('/api/tenant', resolveTenant, tenantRoutes);
+app.use('/api/auth', resolveTenant, attachTenantDb, authRoutes);
+app.use('/api/users', userRoutes);
 
 module.exports = app;
