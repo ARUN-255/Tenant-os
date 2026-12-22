@@ -1,25 +1,26 @@
 
-require("dotenv").config();
+const path = require("path");
+
+require("dotenv").config({
+    path: path.resolve(__dirname, "../../.env")
+});
 
 const axios = require("axios");
 
-const BASE_URL = process.env.API_BASE_URL || "http://localhost:5000";
+const BASE_URL =
+    process.env.API_BASE_URL || "http://localhost:5000";
 
-const tenantA = {
-    host: process.env.TEST_TENANT_A_HOST,
-    email: process.env.TEST_TENANT_A_EMAIL
-};
+// Use the actual tenant hostnames configured in your project.
+const COMPANY_A_HOST = process.env.TEST_TENANT_A_HOST;
+const COMPANY_B_HOST = process.env.TEST_TENANT_B_HOST;
 
-const tenantB = {
-    host: process.env.TEST_TENANT_B_HOST,
-    email: process.env.TEST_TENANT_B_EMAIL
-};
+const COMPANY_A_EMAIL = process.env.TEST_TENANT_A_EMAIL;
 
-const request = (host, method, path, data, token) => {
+const request = async (host, method, url, data, token) => {
     return axios({
         baseURL: BASE_URL,
         method,
-        url: path,
+        url,
         data,
         headers: {
             Host: host,
@@ -33,74 +34,92 @@ const request = (host, method, path, data, token) => {
 
 const testIsolation = async () => {
     try {
-        if (!tenantA.host || !tenantB.host ||
-            !tenantA.email || !tenantB.email) {
+        if (!COMPANY_A_HOST || !COMPANY_B_HOST || !COMPANY_A_EMAIL) {
             throw new Error(
-                "Set both tenant hosts and test emails in your local environment."
+                "Missing tenant host or Company A test email in .env"
             );
         }
 
-        const loginA = await request(
-            tenantA.host,
-            "post",
+        // 1. Login as a Company A user.
+        const login = await request(
+            COMPANY_A_HOST,
+            "POST",
             "/api/auth/dev-login",
-            { email: tenantA.email }
+            { email: COMPANY_A_EMAIL }
         );
 
-        const loginB = await request(
-            tenantB.host,
-            "post",
-            "/api/auth/dev-login",
-            { email: tenantB.email }
-        );
+       if (login.status !== 200 || !login.data.token) {
+    console.log("Login response:", login.data);
 
-        if (loginA.status !== 200 || !loginA.data.token) {
-            throw new Error("Tenant A login failed.");
-        }
+    throw new Error(
+        `Company A login failed: ${login.status}`
+    );
+}
 
-        if (loginB.status !== 200 || !loginB.data.token) {
-            throw new Error("Tenant B login failed.");
-        }
+        const token = login.data.token;
 
-        const correctAccess = await request(
-            tenantA.host,
-            "get",
+        console.log("Company A login: PASSED");
+
+        // 2. Use Company A token on Company A.
+        const companyAResponse = await request(
+            COMPANY_A_HOST,
+            "GET",
             "/api/users",
             null,
-            loginA.data.token
-        );
-
-        const incorrectAccess = await request(
-            tenantB.host,
-            "get",
-            "/api/users",
-            null,
-            loginA.data.token
-        );
-
-        console.log(
-            "Tenant A can access its users:",
-            correctAccess.status === 200 &&
-            Array.isArray(correctAccess.data)
-        );
-
-        console.log(
-            "Tenant A token rejected by Tenant B:",
-            incorrectAccess.status === 403
+            token
         );
 
         if (
-            correctAccess.status !== 200 ||
-            !Array.isArray(correctAccess.data) ||
-            incorrectAccess.status !== 403
+            companyAResponse.status !== 200 ||
+            !Array.isArray(companyAResponse.data)
         ) {
-            throw new Error("Tenant isolation test failed.");
+            throw new Error(
+                `Company A users request failed: ${companyAResponse.status}`
+            );
         }
 
-        console.log("Tenant isolation test passed.");
+        console.log("Company A users access: PASSED");
+        const actualEmails = companyAResponse.data.map(user =>
+    user.email.toLowerCase()
+);
+
+const expectedEmails = process.env.TEST_TENANT_A_USERS
+    .split(",")
+    .map(email => email.trim().toLowerCase());
+
+const companyBEmails = process.env.TEST_TENANT_B_USERS
+    .split(",")
+    .map(email => email.trim().toLowerCase());
+
+const onlyCompanyAUsers = actualEmails.every(email =>
+    expectedEmails.includes(email) &&
+    !companyBEmails.includes(email)
+);
+
+if (!onlyCompanyAUsers) {
+    throw new Error("Company A received unexpected users.");
+}
+
+        // 3. Use the same Company A token on Company B.
+        const companyBResponse = await request(
+            COMPANY_B_HOST,
+            "GET",
+            "/api/users",
+            null,
+            token
+        );
+
+        if (companyBResponse.status !== 403) {
+            throw new Error(
+                `Expected 403 for Company B, received ${companyBResponse.status}`
+            );
+        }
+
+        console.log("Cross-tenant access blocked: PASSED");
+        console.log("Tenant isolation test PASSED");
 
     } catch (error) {
-        console.error("Isolation test failed:", error.message);
+        console.error("Tenant isolation test FAILED:", error.message);
         process.exitCode = 1;
     }
 };
