@@ -1,13 +1,4 @@
-:root{
-    /* TenantOS Theme Colors */
---primary-color: #16a34a;
---primary-hover: #15803d;
---surface-color: #0f1723;
---surface-high: #232f40;
---text-color: #e2e8f0;
---border-color: #293548;
---error-color: #ef4444;
-}
+
 .btn {
     padding: 9px 16px;
     border: 1px solid transparent;
@@ -26,7 +17,7 @@
 }
 
 .btn-primary:hover {
-    background-color: var(--primary-hover);
+    background-color: color-mix(in srgb, var(--primary-color) 85%, black);
 }
 
 /* Secondary Button */
