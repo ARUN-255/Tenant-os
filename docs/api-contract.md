@@ -40,3 +40,76 @@
 - **`applyTheme({ color, logoUrl })`:** `Frontend/src/utils/applyTheme.js` — updates CSS variables `--primary-color` and `--logo-url` on `document.documentElement`
 - **`LoginPage({ name, logoUrl })`:** `Frontend/src/pages/LoginPage.jsx` — props only, uses shared `Button`, `Input`, `Card`
 - **`UnknownCompanyPage({ message })`:** `Frontend/src/pages/UnknownCompanyPage.jsx` — props only, uses shared `Card`
+---
+
+## Week 3 — RBAC, Users & Feature Flags Contract
+
+### Permissions (`PERMISSIONS` in `Backend/src/rbac/permissionEngine.js`)
+
+| Permission | Description |
+| --- | --- |
+| `data:view` | View tenant data, users, and roles |
+| `data:edit` | Edit tenant data |
+| `users:invite` | Invite new users to the tenant |
+| `billing:manage` | Manage tenant billing settings (used in Week 4) |
+| `roles:manage` | Create/edit custom roles, assign roles to users, and toggle feature flags |
+
+### Default Roles (`DEFAULT_ROLES`)
+
+Default roles have `isSystem: true` and **cannot be edited** (`PUT /api/roles/:id` returns `400`).
+
+| Role | Permissions |
+| --- | --- |
+| `Admin` | `data:view`, `data:edit`, `users:invite`, `billing:manage`, `roles:manage` |
+| `Manager` | `data:view`, `data:edit`, `users:invite` |
+| `Viewer` | `data:view` |
+
+Custom roles are created by an Admin using any subset of the five permissions above.
+
+### Middleware Order
+
+Every protected tenant route must execute middleware in this exact order:
+
+```
+resolveTenant -> attachTenantDb -> requireAuth -> requirePermission("<perm>")
+```
+
+- Token payload remains `{ userId, tenant }`.
+- Permissions are loaded fresh from `req.tenantDb` on every request so role changes take effect immediately.
+- Missing permission returns `403 Forbidden` with `{ "error": "Permission denied" }`.
+
+### Safety Rules
+
+1. **No privilege escalation:** Nobody can grant or assign a role containing a permission they do not hold themselves.
+2. **No self-role-change:** Nobody can change their own role.
+3. **Frontend 403 handling:** Any `403` response on a protected page renders `AccessDeniedPage({ message })`.
+
+### Endpoints
+
+#### Auth
+- `GET /api/auth/me` — Guard: `requireAuth`
+  - Returns `200 OK`: `{ user, role, permissions }`
+  - Frontend uses `can("roles:manage")` from `useAuth()`.
+
+#### Roles
+- `GET /api/roles` — Guard: `data:view`
+  - Lists all roles in the active tenant database.
+- `POST /api/roles` — Guard: `roles:manage`
+  - Creates a custom role (`name`, `permissions` validated against `PERMISSIONS`).
+- `PUT /api/roles/:id` — Guard: `roles:manage`
+  - Updates a custom role. Default roles (`isSystem: true`) return `400 Bad Request`.
+
+#### Users
+- `GET /api/users` — Guard: `data:view`
+  - Returns users with `id`, `name`, `email`, `role`, and `status` (`active` or `invited`).
+- `POST /api/users/invite` — Guard: `users:invite`
+  - Creates a user with `status: "invited"` and returns `201 Created`. Returns `409 Conflict` if email already exists.
+- `PUT /api/users/:id/role` — Guard: `roles:manage`
+  - Updates a user's `roleId`. Enforces both safety rules above.
+
+#### Feature Flags
+- Starter flags per company: `reports`, `dataExport`, `apiAccess`.
+- `GET /api/features` — Guard: `requireAuth` (any logged-in user)
+  - Returns feature flags for the active tenant.
+- `PUT /api/features/:key` — Guard: `roles:manage`
+  - Body: `{ "enabled": true | false }`. Updates the flag for the active tenant.
