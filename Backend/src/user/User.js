@@ -15,6 +15,17 @@ const userSchema = new mongoose.Schema(
             required: true,
             lowercase: true,
             trim: true
+        },
+        roleId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Role",
+          required: true
+        },
+
+        status: {
+         type: String,
+         enum: ["active", "invited"],
+         default: "active"
         }
     },
     {
