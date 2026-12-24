@@ -1,3 +1,4 @@
+// Role model: Defines company-specific roles with permissions and system-role status. Written by Sonika.
 const mongoose = require('mongoose');
 
 const roleSchema = new mongoose.Schema(
