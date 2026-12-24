@@ -1,23 +1,36 @@
-
 {
     "company-a": [
         {
             "name": "Aarav Sharma",
-            "email": "aarav@company-a.com"
+            "email": "aarav@company-a.com",
+            "roleName": "Admin"
         },
         {
-            "name": "Ananya Singh",
-            "email": "ananya@company-a.com"
+            "name": "Priya Sharma",
+            "email": "priya@company-a.com",
+            "roleName": "Manager"
+        },
+        {
+            "name": "Rahul Verma",
+            "email": "rahul@company-a.com",
+            "roleName": "Viewer"
         }
     ],
     "company-b": [
         {
-            "name": "Rahul Verma",
-            "email": "rahul@company-b.com"
+            "name": "Ananya Singh",
+            "email": "ananya@company-b.com",
+            "roleName": "Admin"
         },
         {
-            "name": "Priya Mehta",
-            "email": "priya@company-b.com"
+            "name": "Rohan Singh",
+            "email": "rohan@company-b.com",
+            "roleName": "Manager"
+        },
+        {
+            "name": "Neha Gupta",
+            "email": "neha@company-b.com",
+            "roleName": "Viewer"
         }
     ]
 }
