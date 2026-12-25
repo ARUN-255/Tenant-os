@@ -1,4 +1,4 @@
-//
+
 const path = require("path");
 
 require("dotenv").config({
@@ -14,13 +14,17 @@ const {
 } = require("../config/tenantConnections");
 
 const getUserModel = require("./User");
+const getRoleModel = require("../rbac/Role");
+
 const usersByTenant = require("./users.json");
 
 const seedUsers = async () => {
     try {
+        // Connect to master database
         const masterConnection = await connectMasterDb();
         const Tenant = getTenantModel(masterConnection);
 
+        // Fetch active tenants
         const tenants = await Tenant.find({
             status: "active"
         }).select("+connectionString");
@@ -35,13 +39,39 @@ const seedUsers = async () => {
                 continue;
             }
 
+            // Connect to this company's database
             const connection = await getTenantConnection(tenant);
+
             const User = getUserModel(connection);
+            const Role = getRoleModel(connection);
 
             for (const user of tenantUsers) {
+                const { roleName, ...userData } = user;
+
+                // Find the role in the current company's database
+                const role = await Role.findOne({
+                    name: roleName
+                });
+
+                if (!role) {
+                    throw new Error(
+                        `Role ${roleName} not found for ${tenant.subdomain}. Run rolesSeed.js first.`
+                    );
+                }
+
+                // Insert or update user with the correct role
                 await User.updateOne(
-                    { email: user.email.toLowerCase() },
-                    { $set: user },
+                    {
+                        email: userData.email.toLowerCase()
+                    },
+                    {
+                        $set: {
+                            ...userData,
+                            email: userData.email.toLowerCase(),
+                            roleId: role._id,
+                            status: "active"
+                        }
+                    },
                     {
                         upsert: true,
                         runValidators: true
