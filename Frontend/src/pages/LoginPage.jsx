@@ -216,8 +216,13 @@ const SubmitButton = styled.button`
   cursor: pointer;
   transition: opacity 120ms ease-out;
 
-  &:hover {
+  &:hover:not(:disabled) {
     opacity: 0.9;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 
   &:focus-visible {
@@ -243,17 +248,23 @@ const FooterText = styled.p`
   }
 `;
 
-export function LoginPage({ name, logoUrl }) {
+export function LoginPage({ name, logoUrl, onLogin, error }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
 
   const initial = name ? name.trim().charAt(0).toUpperCase() : 'T';
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    // TODO Week 2 Day 4: call /api/auth/dev-login
+    if (!onLogin || submitting) return;
+    setSubmitting(true);
+    try {
+      await onLogin(email.trim());
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -304,13 +315,15 @@ export function LoginPage({ name, logoUrl }) {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder="Enter any password (dev login)"
                 autoComplete="current-password"
                 required
               />
             </FieldGroup>
 
-            <SubmitButton type="submit">Log in</SubmitButton>
+            <SubmitButton type="submit" disabled={submitting}>
+              {submitting ? 'Logging in...' : 'Log in'}
+            </SubmitButton>
           </Form>
         </Card>
 
