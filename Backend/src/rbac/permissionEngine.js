@@ -28,4 +28,21 @@ const DEFAULT_ROLES = Object.freeze([
   },
 ]);
 
-module.exports = { PERMISSIONS, DEFAULT_ROLES };
+// loads the user and the role from the company's own database and returns the permission list
+async function getUserPermissions(db, userId) {
+  // required here (not at the top) so that Sonika's files can import this file without a circular import
+  const userModule = require("../user/User");
+  const roleModule = require("./Role");
+  const getUserModel = userModule.getUserModel || userModule;
+  const getRoleModel = roleModule.getRoleModel || roleModule;
+
+  const user = await getUserModel(db).findById(userId);
+  if (!user || !user.roleId) return [];
+
+  const role = await getRoleModel(db).findById(user.roleId);
+  if (!role) return [];
+
+  // only keep permissions that really exist
+  return role.permissions.filter((p) => PERMISSIONS.includes(p));
+}
+module.exports = { PERMISSIONS, DEFAULT_ROLES, getUserPermissions };
