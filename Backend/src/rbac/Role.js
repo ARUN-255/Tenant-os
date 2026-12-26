@@ -32,7 +32,7 @@ const getRoleModel = (connection) => {
     if(!connection){
         throw new Error('tenant database is required');
     }
-    return connection.model.Role||connection.model("Role",roleSchema);
+    return connection.models.Role||connection.model("Role",roleSchema);
 };
 
 module.exports = getRoleModel;
