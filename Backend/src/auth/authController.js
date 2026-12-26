@@ -2,6 +2,9 @@
 
 const getUserModel = require("../user/User");
 const { signToken } = require("./token");
+const roleModule = require("../rbac/Role");
+const getRoleModel = roleModule.getRoleModel || roleModule;
+const { getUserPermissions } = require("../rbac/permissionEngine");
 
 // TESTING ONLY: there is no password yet, an email is enough to get a token.
 async function devLogin(req, res, next) {
@@ -27,5 +30,26 @@ async function devLogin(req, res, next) {
     next(err);
   }
 }
+// GET /api/auth/me: tells the website who is logged in and what they may do
+async function me(req, res, next) {
+  try {
+    const User = getUserModel(req.tenantDb);
+    const user = await User.findById(req.user.userId);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
 
-module.exports = { devLogin };
+    const Role = getRoleModel(req.tenantDb);
+    const role = user.roleId ? await Role.findById(user.roleId) : null;
+    const permissions = await getUserPermissions(req.tenantDb, user._id);
+
+    res.json({
+      user: { id: user._id.toString(), name: user.name, email: user.email, status: user.status },
+      role: role ? { id: role._id.toString(), name: role.name, isSystem: role.isSystem } : null,
+      permissions,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+module.exports = { devLogin, me };
