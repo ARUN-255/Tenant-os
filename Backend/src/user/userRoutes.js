@@ -18,5 +18,6 @@ router.get(
     requireAuth,
     getUsers
 );
-
+router.post("/invite",resolveTenant, attachTenantDb, requireAuth,requirePermission("user:invite"), inviteUser);
+router.put("/:id/role",resolveTenant, attachTenantDb, requireAuth,requirePermission("role:manage"), assignRole);
 module.exports = router;
