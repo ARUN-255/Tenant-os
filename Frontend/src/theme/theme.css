@@ -1,7 +1,7 @@
 /* theme.css: default CSS variables for the company color and logo. Written by Dhubail Akmed. */
 
 
-::root {
+:root {
   --primary-color: #2563eb;
   --logo-url: none;
 }
