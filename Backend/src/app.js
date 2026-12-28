@@ -7,6 +7,7 @@ const attachTenantDb = require('./middleware/attachTenantDb');
 const authRoutes = require('./auth/authRoutes');
 const userRoutes = require('./user/userRoutes');
 
+
 const app = express();
 
 app.use(cors());
@@ -21,5 +22,6 @@ app.get('/api/health', (req, res) => {
 app.use('/api/tenant', resolveTenant, tenantRoutes);
 app.use('/api/auth', resolveTenant, attachTenantDb, authRoutes);
 app.use('/api/users', userRoutes);
+
 
 module.exports = app;

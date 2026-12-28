@@ -1,30 +1,7 @@
 /* theme.css: default CSS variables for the company color and logo. Written by Dhubail Akmed. */
 
 
-:root {
-    /* Dynamic tenant brand colors */
-    --primary-color: #16A34A;
-    --primary-hover: color-mix(
-        in srgb,
-        var(--primary-color) 85%,
-        black
-    );
-
-    /* Common dashboard background */
-    --background-color: #0F141E;
-    --surface-color: #111923;
-    --surface-high: #222D40;
-    --surface-low: #151E2B;
-
-    /* Borders */
-    --outline-color: #2B3545;
-
-    /* Text */
-    --text-color: #E5E7EB;
-    --muted-color: #94A3B8;
-
-    /* Status colors */
-    --success-color: #22C55E;
-    --error-color: #EF4444;
-    --warning-color: #F59E0B;
+::root {
+  --primary-color: #2563eb;
+  --logo-url: none;
 }
