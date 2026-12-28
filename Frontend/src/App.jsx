@@ -59,15 +59,7 @@ function TenantRoutes({ tenant }) {
   return (
     <AppShell>
       <Routes>
-        <Route
-          path="/users"
-          element={
-            <PlaceholderPage
-              title="Users"
-              description="UsersPage with DataTable and role assignment arrives on Day 5."
-            />
-          }
-        />
+        <Route path="/users" element={<UsersPage />} />
         <Route path="/invite" element={<InviteUsersPage />} />
         <Route
           path="/roles"
