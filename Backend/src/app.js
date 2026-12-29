@@ -7,7 +7,6 @@ const attachTenantDb = require('./middleware/attachTenantDb');
 const authRoutes = require('./auth/authRoutes');
 const userRoutes = require('./user/userRoutes');
 
-
 const app = express();
 
 app.use(cors());

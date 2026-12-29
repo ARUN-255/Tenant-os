@@ -88,3 +88,44 @@ Process:
 
 This ensures that each company's user records are stored in its respective tenant database rather than in the Master Database.
 
+
+## Role Collection
+
+Each tenant database contains its own Role collection.
+
+The Role model contains:
+- name
+- permissions
+- isSystem
+- createdAt
+- updatedAt
+
+Default roles are Admin, Manager and Viewer.
+Custom roles can be created by an authorized Admin.
+
+## User Role Assignment
+
+The User collection includes:
+- name
+- email
+- roleId
+- status
+- createdAt
+- updatedAt
+
+roleId references the Role document in the same tenant database.
+
+User status can be active or invited.
+
+## Role Seeding
+
+rolesSeed.js creates the default roles for each active tenant using DEFAULT_ROLES.
+
+usersSeed.js creates sample users for each tenant and associates each user with the corresponding role.
+
+## Role Isolation
+
+Roles and users are stored in each company's own database.
+
+All role and user queries use req.tenantDb.
+The application must never retrieve one tenant's roles or users through another tenant's database connection.
