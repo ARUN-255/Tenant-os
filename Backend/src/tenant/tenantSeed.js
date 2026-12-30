@@ -72,7 +72,11 @@ const seedTenants = async () => {
                 {
                     $set: {
                         ...tenantFields,
-                        connectionString
+                        connectionString,
+                         branding: {
+                           primaryColor: tenantFields.color,
+                           logoUrl: tenantFields.logoUrl
+                       }
                     }
                 },
                 {
