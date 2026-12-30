@@ -6,6 +6,9 @@ import { AuthProvider, useAuth } from './context/AuthProvider';
 import LoginPage from './pages/LoginPage';
 import UnknownCompanyPage from './pages/UnknownCompanyPage';
 import AppShell from './components/AppShell';
+import UsersPage from './pages/UsersPage';
+import InviteUsersPage from './pages/InviteUsersPage';
+import RolesPage from './pages/RolesPage';
 
 function PlaceholderPage({ title, description }) {
   return (
