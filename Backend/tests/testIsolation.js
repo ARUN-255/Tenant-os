@@ -29,6 +29,7 @@ const seededUsers = Array.isArray(usersData)
 if (!Array.isArray(seededUsers)) {
     throw new Error("Invalid users.json format");
 }
+
 // Get expected Company A users from their email domain
 const expectedCompanyAEmails = seededUsers
     .filter(user =>
@@ -145,6 +146,44 @@ const testIsolation = async () => {
         }
 
         console.log("Cross-tenant access blocked: PASSED");
+
+        // 5. Fetch roles from Company A
+        const companyARoles = await request(
+            COMPANY_A_URL,
+            "GET",
+            "/api/roles",
+            null,
+            token
+        );
+
+        if (
+            companyARoles.status !== 200 ||
+            !Array.isArray(companyARoles.data)
+        ) {
+            throw new Error(
+                `Company A roles request failed: ${companyARoles.status}`
+            );
+        }
+
+        console.log("Company A roles access: PASSED");
+
+        // 6. Try accessing Company B roles using Company A token
+        const companyBRoles = await request(
+            COMPANY_B_URL,
+            "GET",
+            "/api/roles",
+            null,
+            token
+        );
+
+        if (companyBRoles.status !== 403) {
+            throw new Error(
+                `Expected 403 for Company B roles, received ${companyBRoles.status}`
+            );
+        }
+
+        console.log("Cross-tenant role access blocked: PASSED");
+
         console.log("TENANT ISOLATION TEST PASSED");
 
     } catch (error) {
