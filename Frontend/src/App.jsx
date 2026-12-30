@@ -61,15 +61,7 @@ function TenantRoutes({ tenant }) {
       <Routes>
         <Route path="/users" element={<UsersPage />} />
         <Route path="/invite" element={<InviteUsersPage />} />
-        <Route
-          path="/roles"
-          element={
-            <PlaceholderPage
-              title="Roles"
-              description="RolesPage (Sonika) arrives on Day 6."
-            />
-          }
-        />
+        <Route path="/roles" element={<RolesPage />} />
         <Route
           path="/features"
           element={
