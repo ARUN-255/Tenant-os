@@ -1,132 +1,161 @@
-// LoginPage.jsx: Displays the responsive tenant-branded Stitch login card with dark surface tokens, error state, and CSS-variable theming. Written by Arun.
+// LoginPage.jsx: Light-theme multi-role login with navbar, editorial panel, and slate footer. Written by Arun.
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
+import { useAuth } from '../context/AuthProvider';
 
-const PageWrapper = styled.main`
+const Page = styled.div`
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background-color: #0e141e;
-  color: #e6edf3;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+`;
 
-  @media (max-width: 480px) {
-    padding: 16px;
-    justify-content: center;
+const Navbar = styled.header`
+  width: 100%;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 32px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+`;
+
+const Wordmark = styled(Link)`
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  text-decoration: none;
+`;
+
+const NavLinks = styled.nav`
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+
+  a {
+    text-decoration: none;
+    &:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  @media (max-width: 720px) {
+    gap: 14px;
+    font-size: 13px;
   }
 `;
 
-const Container = styled.div`
+const NavButton = styled(Link)`
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary-color);
+  color: var(--text-inverse) !important;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background-color: var(--primary-hover);
+  }
+`;
+
+const Main = styled.main`
+  flex: 1;
   width: 100%;
-  max-width: 448px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 48px;
+  align-items: center;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 32px 20px;
+  }
+`;
+
+const Editorial = styled.section`
   display: flex;
   flex-direction: column;
   gap: 16px;
+`;
 
-  @media (max-width: 480px) {
-    gap: 12px;
+const Headline = styled.h1`
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+
+  @media (max-width: 600px) {
+    font-size: 30px;
   }
 `;
 
-const Card = styled.article`
-  background-color: #1a2332;
-  border: 1px solid #2b3648;
-  border-radius: 6px;
+const Lead = styled.p`
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 480px;
+`;
+
+const FeatureList = styled.ul`
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-secondary);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  li::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    flex-shrink: 0;
+  }
+`;
+
+const FormCard = styled.div`
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
   padding: 32px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  text-align: left;
-
-  @media (max-width: 480px) {
-    padding: 24px 20px;
-    gap: 20px;
-  }
 `;
 
-const Header = styled.header`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 12px;
-`;
-
-const LogoImg = styled.img`
-  height: 44px;
-  max-width: 180px;
-  object-fit: contain;
-  border-radius: 4px;
-
-  @media (max-width: 480px) {
-    height: 38px;
-  }
-`;
-
-const LogoFallback = styled.div`
-  width: 44px;
-  height: 44px;
-  border-radius: 4px;
-  background-color: var(--primary-color);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
+const CardTitle = styled.h2`
+  margin: 0 0 6px;
+  font-size: 22px;
   font-weight: 700;
-
-  @media (max-width: 480px) {
-    width: 40px;
-    height: 40px;
-    font-size: 16px;
-  }
+  color: var(--text-primary);
 `;
 
-const HeadingGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-`;
-
-const Heading = styled.h1`
-  margin: 0;
-  font-size: 24px;
-  line-height: 32px;
-  letter-spacing: -0.25px;
-  font-weight: 600;
-  color: #e6edf3;
-
-  @media (max-width: 480px) {
-    font-size: 20px;
-    line-height: 28px;
-  }
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: #8b98a9;
-`;
-
-const TenantName = styled.span`
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  font-size: 12px;
-  color: #e6edf3;
-`;
-
-const ErrorBanner = styled.div`
-  padding: 10px 14px;
-  border-radius: 4px;
-  background-color: #2d161b;
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  color: #fca5a5;
-  font-size: 13px;
-  line-height: 18px;
+const CardSubtitle = styled.p`
+  margin: 0 0 24px;
+  font-size: 14px;
+  color: var(--text-secondary);
 `;
 
 const Form = styled.form`
@@ -135,201 +164,200 @@ const Form = styled.form`
   gap: 16px;
 `;
 
-const FieldGroup = styled.div`
+const Field = styled.div`
   display: flex;
   flex-direction: column;
   gap: 6px;
 `;
 
-const LabelRow = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-`;
-
 const Label = styled.label`
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  color: #e6edf3;
-`;
-
-const ForgotLink = styled.a`
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--primary-color);
-  text-decoration: none;
-  white-space: nowrap;
-
-  &:hover {
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
-    border-radius: 2px;
-  }
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
 `;
 
 const Input = styled.input`
   width: 100%;
-  box-sizing: border-box;
-  padding: 8px 12px;
-  border-radius: 4px;
-  background-color: #141b26;
-  border: 1px solid #2b3648;
+  padding: 10px 12px;
   font-size: 14px;
-  line-height: 20px;
-  color: #e6edf3;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   outline: none;
-  transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
-
-  &::placeholder {
-    color: #8b98a9;
-  }
 
   &:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 25%, transparent);
-  }
-
-  @media (max-width: 480px) {
-    padding: 10px 12px;
-    font-size: 16px;
+    box-shadow: 0 0 0 3px var(--primary-soft);
   }
 `;
 
-const SubmitButton = styled.button`
-  width: 100%;
+const SubmitBtn = styled.button`
   margin-top: 4px;
-  padding: 10px 16px;
-  border: none;
-  border-radius: 4px;
-  background-color: var(--primary-color);
-  color: #ffffff;
+  width: 100%;
+  padding: 11px 16px;
   font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary-color);
+  color: var(--text-inverse);
   cursor: pointer;
-  transition: opacity 120ms ease-out;
 
   &:hover:not(:disabled) {
-    opacity: 0.9;
+    background-color: var(--primary-hover);
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.65;
     cursor: not-allowed;
   }
-
-  &:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
-  }
-
-  @media (max-width: 480px) {
-    padding: 12px 16px;
-    font-size: 15px;
-  }
 `;
 
-const FooterText = styled.p`
-  margin: 0;
+const ErrorBox = styled.div`
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 13px;
+`;
+
+const FooterHint = styled.p`
+  margin: 18px 0 0;
   text-align: center;
   font-size: 13px;
-  line-height: 18px;
-  color: #8b98a9;
+  color: var(--text-secondary);
 
-  @media (max-width: 480px) {
-    font-size: 12px;
+  a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 `;
 
-export function LoginPage({ name, logoUrl, onLogin, error }) {
+const Footer = styled.footer`
+  background-color: var(--bg-footer);
+  color: #cbd5e1;
+  padding: 20px 32px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  a {
+    color: #e2e8f0;
+    text-decoration: none;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+`;
+
+export function LoginPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [logoFailed, setLogoFailed] = useState(false);
 
-  const initial = name ? name.trim().charAt(0).toUpperCase() : 'T';
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (!onLogin || submitting) return;
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
     setSubmitting(true);
     try {
-      await onLogin(email.trim());
+      await login(email, password);
+      navigate('/users');
+    } catch (err) {
+      setError(err.message || 'Sign in failed. Please check your credentials.');
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <PageWrapper>
-      <Container>
-        <Card>
-          <Header>
-            {logoUrl && !logoFailed ? (
-              <LogoImg
-                src={logoUrl}
-                alt={`${name} logo`}
-                onError={() => setLogoFailed(true)}
-              />
-            ) : (
-              <LogoFallback aria-hidden="true">{initial}</LogoFallback>
-            )}
-            <HeadingGroup>
-              <Heading>Welcome back</Heading>
-              <Subtitle>
-                Sign in to <TenantName>{name}</TenantName>
-              </Subtitle>
-            </HeadingGroup>
-          </Header>
+    <Page>
+      <Navbar>
+        <Wordmark to="/login">TenantOS</Wordmark>
+        <NavLinks>
+          <Link to="/register/plans">Pricing &amp; Plans</Link>
+          <Link to="/privacy">Privacy Policy</Link>
+          <Link to="/register">Register Company</Link>
+          <NavButton to="/login">Sign In</NavButton>
+        </NavLinks>
+      </Navbar>
 
-          {error && <ErrorBanner role="alert">{error}</ErrorBanner>}
+      <Main>
+        <Editorial>
+          <Headline>One platform. Every tenant isolated.</Headline>
+          <Lead>
+            Manage workspaces, role-based access, teams, billing, and security controls
+            from a single white-labeled platform built for growing teams.
+          </Lead>
+          <FeatureList>
+            <li>Dedicated database isolation per company workspace</li>
+            <li>Granular role-based permissions across navigation and APIs</li>
+            <li>Usage metering and monthly Stripe billing built in</li>
+          </FeatureList>
+        </Editorial>
+
+        <FormCard>
+          <CardTitle>Sign in to TenantOS</CardTitle>
+          <CardSubtitle>Enter your workspace credentials to continue.</CardSubtitle>
 
           <Form onSubmit={handleSubmit}>
-            <FieldGroup>
-              <Label htmlFor="login-email">Email</Label>
+            {error && <ErrorBox role="alert">{error}</ErrorBox>}
+
+            <Field>
+              <Label htmlFor="login-email">Work Email</Label>
               <Input
                 id="login-email"
                 type="email"
+                placeholder="you@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-                autoComplete="email"
                 required
               />
-            </FieldGroup>
+            </Field>
 
-            <FieldGroup>
-              <LabelRow>
-                <Label htmlFor="login-password">Password</Label>
-                <ForgotLink href="#forgot-password">Forgot password?</ForgotLink>
-              </LabelRow>
+            <Field>
+              <Label htmlFor="login-password">Password</Label>
               <Input
                 id="login-password"
                 type="password"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter any password (dev login)"
-                autoComplete="current-password"
                 required
               />
-            </FieldGroup>
+            </Field>
 
-            <SubmitButton type="submit" disabled={submitting}>
-              {submitting ? 'Logging in...' : 'Log in'}
-            </SubmitButton>
+            <SubmitBtn type="submit" disabled={submitting}>
+              {submitting ? 'Signing in...' : 'Sign In'}
+            </SubmitBtn>
           </Form>
-        </Card>
 
-        <FooterText>Protected by TenantOS workspace isolation</FooterText>
-      </Container>
-    </PageWrapper>
+          <FooterHint>
+            New company? <Link to="/register">Register your workspace</Link>
+          </FooterHint>
+        </FormCard>
+      </Main>
+
+      <Footer>
+        <span>&copy; {new Date().getFullYear()} TenantOS</span>
+        <div style={{ display: 'flex', gap: '20px' }}>
+          <Link to="/register/plans">Pricing &amp; Plans</Link>
+          <Link to="/privacy">Privacy Policy</Link>
+        </div>
+      </Footer>
+    </Page>
   );
 }
 
