@@ -12,7 +12,8 @@ const Aside = styled.aside`
   flex-direction: column;
   justify-content: space-between;
   padding: 20px 14px 16px;
-  min-height: calc(100vh - 64px);
+  height: 100%;
+  overflow-y: auto;
 
   @media (max-width: 860px) {
     width: 100%;

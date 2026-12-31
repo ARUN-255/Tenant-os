@@ -5,7 +5,8 @@ import { useAuth } from '../context/AuthProvider';
 import Sidebar from './Sidebar';
 
 const Shell = styled.div`
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -182,8 +183,10 @@ const LogoutBtn = styled.button`
 
 const Body = styled.div`
   flex: 1;
+  min-height: 0;
   display: flex;
   width: 100%;
+  overflow: hidden;
 
   @media (max-width: 860px) {
     flex-direction: column;
@@ -192,8 +195,10 @@ const Body = styled.div`
 
 const Content = styled.main`
   flex: 1;
+  height: 100%;
   padding: 28px 32px;
   width: 100%;
+  overflow-y: auto;
   overflow-x: hidden;
 
   @media (max-width: 600px) {
