@@ -6,6 +6,9 @@ import { AuthProvider, useAuth } from './context/AuthProvider';
 import LoginPage from './pages/LoginPage';
 import UnknownCompanyPage from './pages/UnknownCompanyPage';
 import AppShell from './components/AppShell';
+import UsersPage from './pages/UsersPage';
+import InviteUsersPage from './pages/InviteUsersPage';
+import RolesPage from './pages/RolesPage';
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -59,33 +62,9 @@ function TenantRoutes({ tenant }) {
   return (
     <AppShell>
       <Routes>
-        <Route
-          path="/users"
-          element={
-            <PlaceholderPage
-              title="Users"
-              description="UsersPage with DataTable and role assignment arrives on Day 5."
-            />
-          }
-        />
-        <Route
-          path="/invite"
-          element={
-            <PlaceholderPage
-              title="Invite user"
-              description="InviteUsersPage arrives on Day 4."
-            />
-          }
-        />
-        <Route
-          path="/roles"
-          element={
-            <PlaceholderPage
-              title="Roles"
-              description="RolesPage (Sonika) arrives on Day 6."
-            />
-          }
-        />
+        <Route path="/users" element={<UsersPage />} />
+        <Route path="/invite" element={<InviteUsersPage />} />
+        <Route path="/roles" element={<RolesPage />} />
         <Route
           path="/features"
           element={
