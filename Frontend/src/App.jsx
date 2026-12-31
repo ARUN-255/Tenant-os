@@ -9,6 +9,7 @@ import AppShell from './components/AppShell';
 import UsersPage from './pages/UsersPage';
 import InviteUsersPage from './pages/InviteUsersPage';
 import RolesPage from './pages/RolesPage';
+import DashboardPage from './pages/DashboardPage';
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -62,6 +63,7 @@ function TenantRoutes({ tenant }) {
   return (
     <AppShell>
       <Routes>
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/invite" element={<InviteUsersPage />} />
         <Route path="/roles" element={<RolesPage />} />

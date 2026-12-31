@@ -1,68 +1,74 @@
-// Sidebar.jsx: Workspace navigation sidebar for Users, Invite user, Roles, and Feature flags. Written by Arun.
+// Sidebar.jsx: Light-theme navigation sidebar with permission-gated links. Written by Arun.
 import { NavLink } from 'react-router-dom';
 import styled from 'styled-components';
+import PermissionGate from './PermissionGate';
 
 const Aside = styled.aside`
-  width: 240px;
+  width: 248px;
   flex-shrink: 0;
-  background-color: #141b26;
-  border-right: 1px solid #2b3648;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
-  padding: 20px 12px;
-  gap: 8px;
+  padding: 20px 14px;
+  gap: 6px;
 
-  @media (max-width: 768px) {
+  @media (max-width: 860px) {
     width: 100%;
     border-right: none;
-    border-bottom: 1px solid #2b3648;
+    border-bottom: 1px solid var(--border-color);
     flex-direction: row;
-    flex-wrap: wrap;
-    padding: 12px;
+    overflow-x: auto;
+    padding: 12px 16px;
   }
 `;
 
 const SectionLabel = styled.div`
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #8b98a9;
-  padding: 0 12px 6px;
+  color: var(--text-muted);
+  padding: 8px 12px 4px;
 
-  @media (max-width: 768px) {
+  @media (max-width: 860px) {
     display: none;
   }
 `;
 
-const StyledNavLink = styled(NavLink)`
+const Item = styled(NavLink)`
   display: flex;
   align-items: center;
-  padding: 9px 12px;
-  border-radius: 4px;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
   font-weight: 500;
-  color: #8b98a9;
+  color: var(--text-secondary);
   text-decoration: none;
-  transition: background-color 120ms ease-out, color 120ms ease-out;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
 
   &:hover {
-    background-color: #1a2332;
-    color: #e6edf3;
+    background: var(--bg-subtle);
+    color: var(--text-primary);
   }
 
   &.active {
-    background-color: color-mix(in srgb, var(--primary-color) 18%, transparent);
-    color: #e6edf3;
-    border-left: 3px solid var(--primary-color);
+    background: var(--primary-soft);
+    color: var(--primary-hover);
+    font-weight: 600;
   }
 `;
 
 const NAV_ITEMS = [
-  { to: '/users', label: 'Users' },
-  { to: '/invite', label: 'Invite user' },
-  { to: '/roles', label: 'Roles' },
-  { to: '/features', label: 'Feature flags' },
+  { to: '/dashboard', label: 'Dashboard', permission: 'data:view' },
+  { to: '/users', label: 'Users', permission: 'data:view' },
+  { to: '/invite', label: 'Invite user', permission: 'users:invite' },
+  { to: '/roles', label: 'Roles', permission: 'roles:manage' },
+  { to: '/features', label: 'Feature flags', permission: 'settings:manage' },
+  { to: '/billing', label: 'Billing', permission: 'billing:manage' },
+  { to: '/settings', label: 'Settings', permission: 'settings:manage' },
 ];
 
 export function Sidebar() {
@@ -70,9 +76,9 @@ export function Sidebar() {
     <Aside aria-label="Workspace navigation">
       <SectionLabel>Workspace</SectionLabel>
       {NAV_ITEMS.map((item) => (
-        <StyledNavLink key={item.to} to={item.to}>
-          {item.label}
-        </StyledNavLink>
+        <PermissionGate key={item.to} permission={item.permission}>
+          <Item to={item.to}>{item.label}</Item>
+        </PermissionGate>
       ))}
     </Aside>
   );
