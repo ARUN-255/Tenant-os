@@ -64,6 +64,11 @@ function TenantRoutes({ tenant }) {
     <AppShell>
       <Routes>
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/teams" element={<PlaceholderPage title="Teams Directory" description="Organize teams and departments across your workspace." />} />
+        <Route path="/tenants" element={<PlaceholderPage title="Tenants Console" description="Platform owner view for managing all customer workspaces." />} />
+        <Route path="/billing" element={<PlaceholderPage title="Billing & Plans" description="Manage your monthly Stripe subscription, seats, and usage." />} />
+        <Route path="/audit" element={<PlaceholderPage title="Audit Logs" description="Immutable log of workspace logins, role changes, and events." />} />
+        <Route path="/settings" element={<PlaceholderPage title="Workspace Settings" description="Configure branding, security policies, and data exports." />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/invite" element={<InviteUsersPage />} />
         <Route path="/roles" element={<RolesPage />} />
