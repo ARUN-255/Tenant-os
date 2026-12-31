@@ -562,7 +562,7 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       await login(email, password);
-      navigate('/users');
+      navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Sign in failed. Please check your credentials.');
     } finally {
