@@ -229,6 +229,7 @@ export function PlansPage() {
   const [selectedPlan, setSelectedPlan] = useState('starter');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [createdSubdomain, setCreatedSubdomain] = useState('');
 
   useEffect(() => {
     apiGet('/plans')
@@ -261,12 +262,54 @@ export function PlansPage() {
     try {
       await apiPost('/onboarding/register', { ...formData, plan: selectedPlan });
       sessionStorage.removeItem('tenantos_register_draft');
-      navigate('/dashboard');
+      setCreatedSubdomain(formData.subdomain);
     } catch (err) {
       setError(err.message || 'Registration failed. Please try again.');
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (createdSubdomain) {
+    const loginUrl = `http://${createdSubdomain}.localhost:5173/login`;
+    return (
+      <Page>
+        <Navbar>
+          <Wordmark to="/login">TenantOS</Wordmark>
+          <a href={loginUrl} style={{ fontSize: '14px', fontWeight: 500, color: '#475569', textDecoration: 'none' }}>
+            Sign In
+          </a>
+        </Navbar>
+        <Main style={{ maxWidth: '620px' }}>
+          <div style={{ background: '#ecfdf5', border: '1px solid #bbf7d0', borderRadius: '14px', padding: '32px', textAlign: 'center' }}>
+            <h1 style={{ margin: '0 0 12px', fontSize: '24px', fontWeight: 800, color: '#065f46' }}>
+              Company created
+            </h1>
+            <p style={{ margin: '0 0 20px', fontSize: '15px', lineHeight: 1.6, color: '#064e3b' }}>
+              Company created. Check your email to verify, then sign in at{' '}
+              <a href={loginUrl} style={{ color: '#047857', fontWeight: 700 }}>
+                {createdSubdomain}.localhost:5173/login
+              </a>
+            </p>
+            <a
+              href={loginUrl}
+              style={{
+                display: 'inline-block',
+                padding: '11px 22px',
+                borderRadius: '8px',
+                background: 'var(--primary-color, #047857)',
+                color: '#ffffff',
+                fontSize: '14px',
+                fontWeight: 600,
+                textDecoration: 'none',
+              }}
+            >
+              Go to {createdSubdomain}.localhost:5173/login
+            </a>
+          </div>
+        </Main>
+      </Page>
+    );
   }
 
   return (

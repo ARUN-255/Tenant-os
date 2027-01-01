@@ -58,6 +58,7 @@ function TenantRoutes({ tenant }) {
             />
           }
         />
+        <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     );
@@ -75,6 +76,7 @@ function TenantRoutes({ tenant }) {
         <Route path="/users" element={<UsersPage />} />
         <Route path="/invite" element={<InviteUsersPage />} />
         <Route path="/roles" element={<RolesPage />} />
+        <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route
           path="/features"
           element={
@@ -109,6 +111,11 @@ function App() {
         </AuthProvider>
       ) : (
         <Routes>
+          <Route path="/" element={<Navigate to="/register" replace />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register/plans" element={<PlansPage />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
+          <Route path="/login" element={<LoginPage />} />
           <Route
             path="/unknown-company"
             element={<UnknownCompanyPage message={error} />}
