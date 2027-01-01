@@ -28,3 +28,26 @@ The permissions and default roles are defined in `Backend/src/rbac/permissionEng
 - Nobody can give a role that has a permission they do not have.
 - Nobody can change their own role.
 - A request without the needed permission gets 403 with `{ "error": "Permission denied" }`.
+
+## How the permissions are checked
+
+- `requireAuth` proves who the user is (the token carries `userId` and `tenant`).
+- `requirePermission("x")` loads the user and the role from the company's own database (`req.tenantDb`) on every request, so a role change works at once.
+- Order on every protected route: `resolveTenant`, `attachTenantDb`, `requireAuth`, `requirePermission`.
+- `GET /api/auth/me` returns `{ user, role, permissions }`, so the website can hide or disable actions with `can()`.
+
+## Routes and the permission they need
+
+| Route | Permission |
+|---|---|
+| GET /api/users | data:view |
+| POST /api/users/invite | users:invite |
+| PUT /api/users/:id/role | roles:manage |
+| GET /api/roles | data:view |
+| POST /api/roles, PUT /api/roles/:id | roles:manage |
+| GET /api/features | any logged-in user |
+| PUT /api/features/:key | roles:manage |
+
+## Audit result
+
+The audit script `tools/rbac-audit/rbacTest.js` checked all three roles of company-a. The results are in `docs/rbac-audit.md`. A company-a token is blocked on company-b (403) and a request without a token gets 401.
