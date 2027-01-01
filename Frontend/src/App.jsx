@@ -4,6 +4,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useTenant } from './context/TenantProvider';
 import { AuthProvider, useAuth } from './context/AuthProvider';
 import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import PlansPage from './pages/PlansPage';
 import UnknownCompanyPage from './pages/UnknownCompanyPage';
 import AppShell from './components/AppShell';
 import UsersPage from './pages/UsersPage';
