@@ -115,7 +115,6 @@ function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/register/plans" element={<PlansPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
-          <Route path="/login" element={<LoginPage />} />
           <Route
             path="/unknown-company"
             element={<UnknownCompanyPage message={error} />}
